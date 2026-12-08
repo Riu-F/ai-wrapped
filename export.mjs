@@ -38,9 +38,10 @@ const evaluate = async expr => (await send("Runtime.evaluate", { expression: exp
 await send("Emulation.setDeviceMetricsOverride", { width: Wd, height: H, deviceScaleFactor: 1, mobile: false });
 for (let k = 0; k < 100 && !(await evaluate("document.body.dataset.ready === '1'")); k++) await sleep(200);
 const total = await evaluate(`${API}.total`);
-const frames = Math.round(total * FPS);
+const SECONDS = process.env.AIW_SECONDS ? parseFloat(process.env.AIW_SECONDS) : total;   // AIW_SECONDS=10 exports a short test clip
+const frames = Math.round(Math.min(SECONDS, total) * FPS);
 const ff = spawn(FFMPEG, ["-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
-  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", SHOWCASE ? "26" : "20", "-preset", SHOWCASE ? "slow" : "medium", "-movflags", "+faststart", OUT], { stdio: ["pipe", "ignore", "inherit"] });
+  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-preset", "slow", "-movflags", "+faststart", OUT], { stdio: ["pipe", "ignore", "inherit"] });
 const t0 = Date.now();
 for (let f = 0; f < frames; f++) {
   await evaluate(`new Promise(r => { ${API}.render(${f / FPS}); requestAnimationFrame(() => requestAnimationFrame(r)); })`);

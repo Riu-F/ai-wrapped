@@ -136,7 +136,7 @@ void main(){
   v = v*(0.88 + 0.24*fb);
   /* the grain gradient: each pixel's position along the colour ramp is nudged by noise,
      so neighbouring colours stipple into each other at every transition instead of blurring */
-  float n = hash(floor(gl_FragCoord.xy) + fract(t*7.0)*97.0) - 0.5;
+  float n = hash(floor(gl_FragCoord.xy) + seed*13.0) - 0.5;   /* the grain holds still and the colour moves through it, like print grain; noise that changed every frame made the video files several times larger */
   float x = v + n*0.14*gamt;
   vec3 col = vec3(0.102);
   col = mix(col, pal[0], smoothstep(0.03, 0.14, x)*0.92);
@@ -336,11 +336,11 @@ function milestoneLabel(card, lt) {
   const c = card.counters.find(k => k.el.matches('.hero')); if (!c) return;
   const word = card.querySelector('.ms-word'), unit = card.querySelector('.unit');
   const done = lt - (c.at + c.dur);
-  if (done > 0.5) {                                                   // landed: the card's own label back, the count's words fade
+  if (done > 0.4) {                                                   // landed: the count's words fade, then the card's own label
     card.msLabel.textContent = card.msLabelText; c.el.style.color = '';
-    const f = 1 - easeOut((done - 0.5) / 0.4);
-    card.msLabel.style.opacity = 1 - f;
-    if (word) word.style.opacity = f; if (unit) unit.style.opacity = f;
+    const out = 1 - easeOut((done - 0.4) / 0.35);                     // the count's words leave first...
+    if (word) word.style.opacity = out; if (unit) unit.style.opacity = out;
+    card.msLabel.style.opacity = easeOut((done - 0.85) / 0.4);       // ...then the label comes in, so they never sit on top of each other
     return;
   }
   const v = parseFloat(c.el.textContent.replace(/[^\d.]/g, '')) || 0;
