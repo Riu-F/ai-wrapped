@@ -5,6 +5,7 @@
    showcase is the 16:9 LinkedIn layout (showcase.html): the Summary card and the whole film in two phones. */
 import { spawn } from "node:child_process";
 import os from "node:os";
+import fs from "node:fs";
 const FORMAT = process.argv[2] || "story", FPS = +(process.argv[3] || 30);
 const SHOWCASE = FORMAT === "showcase";
 const Wd = SHOWCASE ? 1920 : 1080, H = SHOWCASE ? 1080 : FORMAT === "story" ? 1920 : 1350, PORT = SHOWCASE ? 9334 : 9333;
@@ -14,6 +15,7 @@ const FFMPEG = os.homedir() + "/Library/Python/3.9/lib/python/site-packages/imag
 const BASE = process.env.AIW_BASE || "http://localhost:3120";        // the local server (node serve.mjs)
 const URL = SHOWCASE ? `${BASE}/showcase.html?t=0` : `${BASE}/cards/index.html?format=${FORMAT}&play&t=0`;
 const OUT = new globalThis.URL("./out/ai-wrapped-" + FORMAT + ".mp4", import.meta.url).pathname;
+fs.mkdirSync(new globalThis.URL("./out/", import.meta.url).pathname, { recursive: true });   // a fresh clone has no out/ yet
 
 const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
   "--hide-scrollbars", "--force-device-scale-factor=1", `--window-size=${Wd},${H}`, `--user-data-dir=${os.tmpdir()}/aiw-export-${FORMAT}`, URL], { stdio: "ignore" });
