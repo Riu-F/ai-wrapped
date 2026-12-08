@@ -1,7 +1,7 @@
 /* Export the film to MP4: drives headless Chrome over the DevTools protocol, renders each frame with
    FILM.render(t), screenshots it and pipes the frames into ffmpeg (the binary bundled with imageio-ffmpeg).
    Needs the local server running: node serve.mjs (port 3120).
-   Usage: node export.mjs [story|post|showcase] [fps]   ->  out/ai-wrapped-<format>.mp4
+   Usage: node export.mjs [story|post|showcase] [fps]   ->  exports/ai-wrapped-<format>.mp4 (or the folder in AIW_OUT)
    showcase is the 16:9 LinkedIn layout (showcase.html): the Summary card and the whole film in two phones. */
 import { spawn } from "node:child_process";
 import os from "node:os";
@@ -14,8 +14,10 @@ const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const FFMPEG = os.homedir() + "/Library/Python/3.9/lib/python/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1";
 const BASE = process.env.AIW_BASE || "http://localhost:3120";        // the local server (node serve.mjs)
 const URL = SHOWCASE ? `${BASE}/showcase.html?t=0` : `${BASE}/cards/index.html?format=${FORMAT}&play&t=0`;
-const OUT = new globalThis.URL("./out/ai-wrapped-" + FORMAT + ".mp4", import.meta.url).pathname;
-fs.mkdirSync(new globalThis.URL("./out/", import.meta.url).pathname, { recursive: true });   // a fresh clone has no out/ yet
+import path from "node:path";
+const DIR = process.env.AIW_OUT ? path.resolve(process.env.AIW_OUT) : new globalThis.URL("./exports/", import.meta.url).pathname;   // git-ignored
+fs.mkdirSync(DIR, { recursive: true });
+const OUT = path.join(DIR, "ai-wrapped-" + FORMAT + ".mp4");
 
 const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
   "--hide-scrollbars", "--force-device-scale-factor=1", `--window-size=${Wd},${H}`, `--user-data-dir=${os.tmpdir()}/aiw-export-${FORMAT}`, URL], { stdio: "ignore" });

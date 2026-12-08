@@ -3,4 +3,5 @@ data/raw/
 data/wrapped.json
 data/answers.json
 out/
+exports/
 .DS_Store

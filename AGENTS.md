@@ -78,8 +78,8 @@ Exports take a while (15 minutes or more for the video), so ask first.
 ```bash
 ./render.sh 1920          # still PNGs, 9:16, into out/story
 ./render.sh 1350          # still PNGs, 4:5, into out/post
-node export.mjs showcase  # the 16:9 LinkedIn video, out/ai-wrapped-showcase.mp4
-node export.mjs story     # the 9:16 film, out/ai-wrapped-story.mp4
+node export.mjs showcase  # the 16:9 LinkedIn video, exports/ai-wrapped-showcase.mp4
+node export.mjs story     # the 9:16 film, exports/ai-wrapped-story.mp4
 ```
 
 Exports need Google Chrome and the server from step 4 running. The MP4s need `ffmpeg`; `export.mjs` uses the copy
@@ -89,7 +89,7 @@ path at the top of `export.mjs`.
 ## Rules
 
 - Keep everything local. Don't upload the data, the transcripts or the cards anywhere unless the person asks.
-- `data/raw`, `data/wrapped.json`, `data/answers.json` and `out/` are git-ignored. Keep them that way: they are the
+- `data/raw`, `data/wrapped.json`, `data/answers.json`, `out/` and `exports/` are git-ignored. Keep them that way: they are the
   person's own usage.
 - The cards use the Claude and Cursor marks (from Simple Icons) to name the tools. They belong to Anthropic and
   Anysphere; check their brand guidelines before publishing anything commercial.
