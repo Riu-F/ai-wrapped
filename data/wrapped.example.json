@@ -1,0 +1,98 @@
+{
+  "_note": "Example data: the author's own 2026 figures. Run the scripts (see AGENTS.md) to make data/wrapped.json with yours.",
+  "year": 2026,
+  "footer": "github.com/Riu-F/ai-wrapped",
+  "minutes": 24247,
+  "prompts": 7807,
+  "tokens_output": 78277429,
+  "tokens_cache_read": 32700000000,
+  "api_cost_usd": 18700,
+  "first_prompt": {
+    "tool": "Cursor",
+    "date": "26 March",
+    "time": "18:17"
+  },
+  "top_models": [
+    {
+      "name": "Opus 5.5",
+      "output": 38740000,
+      "share": 0.495
+    },
+    {
+      "name": "Opus 5",
+      "output": 19120000,
+      "share": 0.244
+    },
+    {
+      "name": "Sonnet 5",
+      "output": 9610000,
+      "share": 0.123
+    },
+    {
+      "name": "Opus 4.8",
+      "output": 5230000,
+      "share": 0.067
+    },
+    {
+      "name": "Fable 5.1",
+      "output": 2820000,
+      "share": 0.036
+    }
+  ],
+  "top_month": {
+    "name": "August",
+    "hours": 105,
+    "start_weekday": 5,
+    "days": [
+      48,
+      176,
+      301,
+      504,
+      374,
+      433,
+      376,
+      86,
+      182,
+      134,
+      433,
+      145,
+      302,
+      212,
+      180,
+      83,
+      11,
+      153,
+      293,
+      145,
+      192,
+      5,
+      84,
+      275,
+      137,
+      223,
+      271,
+      217,
+      92,
+      0,
+      206
+    ]
+  },
+  "place": {
+    "title": "Home, at 10pm",
+    "line": "Half my prompts on my own laptop come <b>after 6pm</b>. At work, the busiest hour is <b>3pm</b>."
+  },
+  "status": {
+    "title": "Delegator",
+    "line": "I like to hand things over. My prompts per session fell by <b>40%</b>, while the work Claude did per session <b>doubled</b>."
+  },
+  "lines": {
+    "tool": "Cursor",
+    "agent": 24601,
+    "hand": 8
+  },
+  "streak": {
+    "days": 48,
+    "from": "13 July",
+    "to": "29 August"
+  }
+}

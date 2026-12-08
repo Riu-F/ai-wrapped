@@ -1,0 +1,11 @@
+{
+  "_note": "Copy to data/answers.json and edit. Anything here overrides what build_wrapped.py works out. Delete a line to keep the computed value.",
+  "footer": "github.com/your-name/ai-wrapped",
+  "place": {
+    "title": "Home, at 10pm",
+    "line": "Most of my prompts come <b>after 6pm</b>."
+  },
+  "status": {
+    "line": "I like to hand things over. My prompts per session fell by <b>40%</b>."
+  }
+}

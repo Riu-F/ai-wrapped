@@ -1,0 +1,6 @@
+# your own usage: never commit it
+data/raw/
+data/wrapped.json
+data/answers.json
+out/
+.DS_Store

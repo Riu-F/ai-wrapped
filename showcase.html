@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Wrapped showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Figtree:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<!-- The 16:9 LinkedIn layout, after a Wrapped designer's LinkedIn post: two phones centred
+     on a dark grainy field, a colour field on the right under huge vertical type. Left phone: the whole film.
+     Right phone: the Summary card, played once and held. The phones are drawn live from the cards, not videos.
+     ?t=12.5 renders one moment (for export); without it, everything plays live. -->
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { background: #0d0d0d; }
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #151515; }
+.stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage::after {                                   /* grain over everything, as on the cards */
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay; opacity: .8;
+}
+.type {                                           /* huge vertical type on the right, sized to the frame's height */
+  position: absolute; right: 0; top: 50%; transform: translate(12%, -50%); z-index: 2;
+  writing-mode: vertical-rl; white-space: nowrap;
+  font-family: "Archivo", sans-serif; font-style: italic; font-weight: 900; font-stretch: 62%;
+  font-size: 200px; line-height: .82; letter-spacing: -0.03em; color: #0d0d0d;
+  -webkit-text-stroke: 3px rgba(255,255,255,.55); paint-order: stroke fill;
+  filter: drop-shadow(0 0 18px rgba(0,0,0,.35));
+}
+
+/* the phones: an iPhone's proportions (1179 x 2556), a light outline, nothing else */
+.phones { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 48px; z-index: 3; }
+.screen { position: relative; width: 462px; height: 1002px; border-radius: 62px; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.30), 0 40px 120px rgba(0,0,0,.6); }
+.screen iframe { border: 0; width: 100%; height: 100%; display: block; }
+.status { position: absolute; left: 0; right: 0; top: 0; height: 76px; z-index: 2; pointer-events: none; color: #fff;
+  background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.25) 70%, transparent); text-shadow: 0 1px 6px rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: space-between; padding: 6px 40px 0 52px;
+  font-family: "Figtree", sans-serif; font-weight: 700; font-size: 21px; letter-spacing: .01em; }
+.island { position: absolute; top: 16px; left: 50%; width: 152px; height: 44px; margin-left: -76px; border-radius: 22px; background: #000;
+  display: flex; align-items: center; padding-left: 16px; }
+.island i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 6px rgba(255,59,48,.8); }   /* recording */
+.icons { display: flex; align-items: center; gap: 7px; }
+.icons svg { display: block; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="bg" width="1920" height="1080"></canvas>
+  <div class="type" id="type" aria-hidden="true">2026 AI WRAPPED</div>
+  <div class="phones">
+    <div class="screen"><iframe id="left" title="The whole film"></iframe><div class="status"><span>22:00</span><div class="island"><i></i></div><div class="icons">
+      <svg width="27" height="18" viewBox="0 0 27 18"><rect x="0" y="12" width="5" height="6" rx="1.2" fill="#fff"/><rect x="7" y="8" width="5" height="10" rx="1.2" fill="#fff"/><rect x="14" y="4" width="5" height="14" rx="1.2" fill="#fff"/><rect x="21" y="0" width="5" height="18" rx="1.2" fill="#fff"/></svg>
+      <svg width="25" height="18" viewBox="0 0 25 18"><path d="M12.5 17.5l3.6-4.2a5.4 5.4 0 0 0-7.2 0z" fill="#fff"/><path d="M12.5 7.6a9.6 9.6 0 0 1 6.5 2.5l2.1-2.4a12.8 12.8 0 0 0-17.2 0l2.1 2.4a9.6 9.6 0 0 1 6.5-2.5z" fill="#fff"/><path d="M12.5 1.2a16.1 16.1 0 0 1 10.8 4.1l2-2.3a19.2 19.2 0 0 0-25.6 0l2 2.3a16.1 16.1 0 0 1 10.8-4.1z" fill="#fff"/></svg>
+      <svg width="40" height="19" viewBox="0 0 40 19"><rect x="1" y="1" width="33" height="17" rx="5" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.6"/><rect x="3.5" y="3.5" width="24" height="12" rx="3" fill="#fff"/><path d="M36.5 6.5v6a3 3 0 0 0 0-6z" fill="rgba(255,255,255,.45)"/></svg>
+    </div></div></div>
+    <div class="screen"><iframe id="right" title="Summary card"></iframe><div class="status"><span>22:00</span><div class="island"><i></i></div><div class="icons">
+      <svg width="27" height="18" viewBox="0 0 27 18"><rect x="0" y="12" width="5" height="6" rx="1.2" fill="#fff"/><rect x="7" y="8" width="5" height="10" rx="1.2" fill="#fff"/><rect x="14" y="4" width="5" height="14" rx="1.2" fill="#fff"/><rect x="21" y="0" width="5" height="18" rx="1.2" fill="#fff"/></svg>
+      <svg width="25" height="18" viewBox="0 0 25 18"><path d="M12.5 17.5l3.6-4.2a5.4 5.4 0 0 0-7.2 0z" fill="#fff"/><path d="M12.5 7.6a9.6 9.6 0 0 1 6.5 2.5l2.1-2.4a12.8 12.8 0 0 0-17.2 0l2.1 2.4a9.6 9.6 0 0 1 6.5-2.5z" fill="#fff"/><path d="M12.5 1.2a16.1 16.1 0 0 1 10.8 4.1l2-2.3a19.2 19.2 0 0 0-25.6 0l2 2.3a16.1 16.1 0 0 1 10.8-4.1z" fill="#fff"/></svg>
+      <svg width="40" height="19" viewBox="0 0 40 19"><rect x="1" y="1" width="33" height="17" rx="5" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.6"/><rect x="3.5" y="3.5" width="24" height="12" rx="3" fill="#fff"/><path d="M36.5 6.5v6a3 3 0 0 0 0-6z" fill="rgba(255,255,255,.45)"/></svg>
+    </div></div></div>
+  </div>
+</div>
+<script src="cards/wrapped.js"></script>
+<script>
+const P = new URLSearchParams(location.search);
+const FIXED = P.has('t') ? parseFloat(P.get('t')) : null;
+const Z = (462 / 1080).toFixed(4);                       // the cards zoom to the screen's width
+const tail = FIXED !== null ? '&t=0' : '';
+document.getElementById('left').src = `cards/index.html?format=phone&play&z=${Z}${tail}`;
+document.getElementById('right').src = `cards/index.html?format=phone&play&only=13&z=${Z}${tail}`;
+const bg = document.getElementById('bg');
+const drawBg = t => window.AIW_BG(bg, 'side', 'B', t, Math.min(1, 0.4 + t / 3), 0.61);
+
+/* the vertical type: as big as fits the frame's height */
+document.fonts.ready.then(() => { const t = document.getElementById('type'); let f = 200;
+  while (t.scrollHeight < 1020) { f += 4; t.style.fontSize = f + 'px'; }
+  while (t.scrollHeight > 1050 && f > 80) { f -= 2; t.style.fontSize = f + 'px'; } });
+
+const frames = ['left', 'right'].map(id => document.getElementById(id));
+const ready = () => frames.every(f => f.contentDocument && f.contentDocument.body && f.contentDocument.body.dataset.ready === '1');
+window.SHOW = {
+  get total() { return frames[0].contentWindow.FILM.total; },
+  render(t) { drawBg(t); frames.forEach(f => f.contentWindow.FILM.render(t)); },
+};
+(function wait() {
+  if (!ready()) return setTimeout(wait, 100);
+  document.body.dataset.ready = '1';
+  if (FIXED !== null) return SHOW.render(FIXED);
+  const t0 = performance.now();
+  const loop = now => { drawBg((now - t0) / 1000); requestAnimationFrame(loop); };   // the phones run their own clocks live
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

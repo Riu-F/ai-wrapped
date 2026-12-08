@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Figtree:wght@400;500;700;800&display=block" rel="stylesheet">
+<style>
+:root {
+  --w: 1080px;            /* card size: 4:5 for the LinkedIn carousel. Set --h: 1920px for 9:16 */
+  --h: 1350px;
+  --bg: #1a1a1a;
+  --salmon: #f7a097;
+  --lime: #d2ee7b;
+  --lavender: #a5a2f6;
+  --gutter: 96px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0d0d0d; }
+body { font-family: "Figtree", sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* ---------- card shell ---------- */
+.card {
+  position: relative; overflow: hidden;
+  width: var(--w); height: var(--h);
+  background: var(--bg); color: var(--accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 120px var(--gutter) 200px;
+}
+.card[data-accent="salmon"]   { --accent: var(--salmon); }
+.card[data-accent="lime"]     { --accent: var(--lime); }
+.card[data-accent="lavender"] { --accent: var(--lavender); }
+.card > canvas.thermal { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }  /* no blur: the grain is dithered into the gradient itself */
+.card::after { /* film grain */
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay; opacity: var(--grain, .9);
+}
+.card > *:not(canvas):not(.foot):not(.abs) { position: relative; z-index: 2; }
+.abs { position: absolute; z-index: 2; }
+
+/* ---------- intro lockup ---------- */
+.lockup { display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; }
+.spark { width: 300px; height: 300px; flex: none; filter: drop-shadow(0 0 10px #5b46ee) drop-shadow(8px 14px 20px rgba(91,70,238,.7)); margin-right: -6px; }
+.year {
+  font-family: "Archivo", sans-serif; font-style: italic; font-weight: 900; font-stretch: 66%; font-size: 410px; line-height: .9;
+  letter-spacing: -0.075em; padding: 0 .14em 0 .06em;                 /* room for the italic overhang, so no digit is cut */
+  background: linear-gradient(118deg, #f8b453 8%, #e9c57a 20%, #6e9e2e 36%, #4e8f22 50%, #a9cfb8 62%, #9c9cf6 74%, #5a46e6 92%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 5px #4a34d8; paint-order: stroke fill;
+  filter: drop-shadow(0 0 10px #5b46ee) drop-shadow(10px 16px 24px rgba(91,70,238,.75));
+}
+
+/* ---------- the minutes count: the milestone word above the number, the unit under it ---------- */
+.hero-wrap { position: relative; }
+.ms-word { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 18px; opacity: 0;
+  font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 78px; letter-spacing: -0.03em; }
+.unit { position: absolute; left: 0; right: 0; top: 100%; margin-top: 22px; opacity: 0;
+  font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 700; font-size: 56px; letter-spacing: -0.03em; }
+
+/* ---------- type ---------- */
+.label, .head, .hero, .rank-name, .wide {
+  font-family: "Archivo", sans-serif; font-stretch: 125%; letter-spacing: -0.035em;
+}
+.label { font-weight: 700; font-size: 64px; line-height: 1.05; }
+.label.light { font-weight: 500; }
+.head { font-weight: 800; font-size: 104px; line-height: 0.98; }
+.hero {
+  display: inline-block; white-space: nowrap; font-weight: 900; font-size: 300px; line-height: .9; letter-spacing: -0.05em;
+  text-shadow: 0 0 34px color-mix(in srgb, var(--accent) 50%, transparent), 0 0 110px color-mix(in srgb, var(--accent) 32%, transparent);  /* bloom: a tight glow and a wide haze, like the reference */
+}
+.sub { font-family: "Figtree", sans-serif; font-weight: 500; font-size: 46px; line-height: 1.3; }
+.sub b { font-weight: 800; }
+.sub.bold { font-weight: 800; }
+.mt-s { margin-top: 24px; } .mt-m { margin-top: 56px; } .mt-l { margin-top: 96px; }
+
+/* ---------- footer: own mark + own URL ---------- */
+.foot {
+  position: absolute; left: 64px; right: 64px; bottom: 56px; z-index: 6;
+  display: flex; align-items: center; justify-content: flex-end;
+}
+.mark { display: none; width: 104px; height: 104px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+.mark svg { width: 56px; height: 56px; }
+.url { font-family: "Figtree", sans-serif; font-weight: 700; font-size: 44px; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 0 18px rgba(0,0,0,.7); }
+
+/* ---------- art squares (stand-in for album art) ---------- */
+.art { width: 620px; height: 620px; position: relative; overflow: hidden; background: #111; }
+.art canvas { width: 100%; height: 100%; filter: blur(6px); }
+.art .glyph { position: absolute; inset: 0; display: grid; place-items: center; }
+
+.small-list { margin-top: 56px; }
+.small-list li { list-style: none; font-family: "Archivo"; font-stretch: 125%; font-weight: 800; font-size: 54px; letter-spacing: -0.03em; line-height: 1.6; }
+.small-list .n { font-family: "Figtree"; font-weight: 500; margin-right: 32px; }
+
+/* ---------- trading cards: foil and cut-outs, like a card from a pack ---------- */
+.tcard { --tw: 760px; --rot: 0deg; width: var(--tw); height: calc(var(--tw) * 1.32); position: relative; transform: rotate(var(--rot)); }
+.tcard .body {
+  position: absolute; inset: 0 calc(var(--tw) * .17) 0 0; background: #0a0a0c;
+  border-radius: calc(var(--tw) * .16) 0 0 calc(var(--tw) * .04);
+  box-shadow: 0 30px 80px rgba(0,0,0,.65); overflow: hidden;
+}
+.tcard .stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.foil {                                                       /* holographic foil: pastel spectrum, fine sheen lines, a moving glare */
+  background:
+    linear-gradient(115deg, transparent calc(var(--shine, 38%) - 14%), rgba(255,255,255,.75) var(--shine, 38%), transparent calc(var(--shine, 38%) + 14%)),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0) 0 9px, rgba(255,255,255,.28) 11px, rgba(255,255,255,0) 15px),
+    linear-gradient(160deg, #ffc6e8 0%, #c7c9ff 18%, #a9eeff 34%, #dcffd2 48%, #fff0b8 60%, #ffc9e0 74%, #b9b4ff 88%, #9fe8ff 100%);
+}
+.tcard .portrait {                                            /* a reflective white disc with the Claude mark cut out of it */
+  position: absolute; left: 9%; top: 8%; width: 66%; aspect-ratio: 1; border-radius: 50%;
+  background:
+    linear-gradient(115deg, transparent calc(var(--shine, 38%) - 16%), rgba(255,255,255,.9) var(--shine, 38%), transparent calc(var(--shine, 38%) + 16%)),
+    radial-gradient(circle at 32% 26%, #ffffff 0%, #f1f3f8 30%, #d3d8e4 62%, #eef0f6 82%, #c9cfdc 100%),
+    linear-gradient(160deg, #ffd9ef, #d8dbff 35%, #d2fbff 60%, #fff4d6);
+  background-blend-mode: screen, normal, soft-light;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20role%3D%22img%22%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22m4.7144%2015.9555%204.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608%201.5179.1032%202.2767.1578%201.6514.0972%202.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973%209.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686%201.9064%201.4754%202.4893%201.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335%206.6997%200l.9957.1336.419.3642.6192%201.4147%201.0018%202.2282%201.5543%203.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853%201.8517-.5586%202.9021-.3643%201.9429h.2125l.2429-.2429.9835-1.3053%201.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759%201.1293-.34%201.1657-1.0625%201.3478-.8804%201.1414-1.2628%201.7-.7893%201.36.0729.1093.1882-.0183%202.8535-.607%201.5421-.2794%201.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607%201.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929%201.0686%202.0035%201.8092%202.5075%202.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496%202.3436%203.5214.1214%201.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38%2017.959l-1.1414-1.9428-.1397.079-.674%207.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328%201.9672-2.1796%202.9446-1.7243%201.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889%202.386-3.0357%201.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385%204.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429%201.9064-1.3114Z%22%2F%3E%3C%2Fsvg%3E") center / 56% no-repeat, linear-gradient(#000, #000);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  box-shadow: inset 0 0 0 calc(var(--tw) * .008) rgba(255,255,255,.8);
+}
+.tcard .name {                                                /* cut out of the card, foil showing through */
+  position: absolute; left: 8%; right: 4%; top: 67%; text-align: left;
+  font-family: "Archivo"; font-stretch: 62%; font-weight: 800; letter-spacing: -0.02em;
+  font-size: calc(var(--tw) * .13); line-height: .95; padding-right: .05em;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.tcard .divider { position: absolute; left: 7%; right: 4%; top: 85.5%; height: 2px; background: #d8dcff; }
+.tcard .stats { position: absolute; left: 7%; right: 4%; top: 88%; display: flex; gap: 12%; text-align: left; color: #fff; }
+.tcard .stats .k { font-family: "Archivo"; font-stretch: 125%; font-weight: 800; font-size: calc(var(--tw) * .028); letter-spacing: -0.02em; }
+.tcard .stats .v { font-family: "Archivo"; font-stretch: 62%; font-weight: 700; font-size: calc(var(--tw) * .07); line-height: 1; }
+.tcard .strip {
+  position: absolute; right: calc(var(--tw) * .06); top: 0; bottom: 3%; width: calc(var(--tw) * .15);
+  border-radius: calc(var(--tw) * .03); color: #0b0b0b; display: flex; flex-direction: column; align-items: center; padding: 6% 0;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45);
+}
+.tcard .strip .vt { writing-mode: vertical-rl; font-family: "Archivo"; }
+.tcard .strip .yr { font-stretch: 62%; font-weight: 900; font-style: italic; font-size: calc(var(--tw) * .085); letter-spacing: -0.04em; }
+.tcard .strip .rk { margin-top: auto; font-stretch: 100%; font-weight: 600; font-size: calc(var(--tw) * .03); letter-spacing: .02em; text-transform: uppercase; }
+.tcard .strip .mk { width: calc(var(--tw) * .075); height: calc(var(--tw) * .075); margin-bottom: 8%; background: #0b0b0b;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20role%3D%22img%22%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22m4.7144%2015.9555%204.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608%201.5179.1032%202.2767.1578%201.6514.0972%202.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973%209.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686%201.9064%201.4754%202.4893%201.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335%206.6997%200l.9957.1336.419.3642.6192%201.4147%201.0018%202.2282%201.5543%203.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853%201.8517-.5586%202.9021-.3643%201.9429h.2125l.2429-.2429.9835-1.3053%201.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759%201.1293-.34%201.1657-1.0625%201.3478-.8804%201.1414-1.2628%201.7-.7893%201.36.0729.1093.1882-.0183%202.8535-.607%201.5421-.2794%201.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607%201.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929%201.0686%202.0035%201.8092%202.5075%202.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496%202.3436%203.5214.1214%201.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38%2017.959l-1.1414-1.9428-.1397.079-.674%207.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328%201.9672-2.1796%202.9446-1.7243%201.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889%202.386-3.0357%201.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385%204.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429%201.9064-1.3114Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
+.deck { position: relative; width: 1000px; height: 930px; margin-top: 40px; }
+.deck .tcard { position: absolute; }
+html:not(.story) .deck { zoom: .78; }
+
+/* ---------- the Cursor box (stand-in for album art) ---------- */
+.logo-box { width: 600px; height: 600px; background: #0c0c0e; display: grid; place-items: center; position: relative;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.logo-box img { width: 54%; filter: invert(1); }
+html:not(.story) .logo-box { width: 460px; height: 460px; }
+
+/* ---------- August as a calendar: each day lit by how long Claude was working ---------- */
+.cal { display: grid; grid-template-columns: repeat(7, 84px); gap: 12px; padding: 36px; background: #121214; border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.cal .dow { font-family: "Figtree"; font-weight: 700; font-size: 30px; text-align: center; opacity: .7; padding-bottom: 6px; }
+.cal .day { width: 84px; height: 84px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  display: grid; place-items: center; font-family: "Figtree"; font-weight: 700; font-size: 28px; color: #141414; }
+html:not(.story) .cal { zoom: .72; }
+
+/* ---------- the delegation symbol ---------- */
+.deleg { width: 780px; height: 720px; overflow: visible; }
+html:not(.story) .deleg { width: 560px; height: 520px; }
+
+/* ---------- summary ---------- */
+.sum { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; text-align: left; margin-top: 64px; }
+.sum h4 { font-family: "Figtree"; font-weight: 500; font-size: 36px; margin-bottom: 12px; }
+.sum li { list-style: none; font-family: "Figtree"; font-weight: 700; font-size: 44px; line-height: 1.32; white-space: nowrap; }
+.sum li .n { margin-right: 18px; }
+.sum .big { font-family: "Archivo"; font-stretch: 100%; font-weight: 800; font-size: 86px; letter-spacing: -0.03em; line-height: 1; }
+.sum .big + h4 { margin-top: 28px; }
+.sum-spark { width: 300px; height: 300px; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent)) drop-shadow(0 0 60px color-mix(in srgb, var(--accent) 40%, transparent)); }
+html:not(.story) .sum-spark { width: 200px; height: 200px; }
+
+/* ---------- 9:16: more room, so every card centres its content */
+html.story .card { justify-content: center !important; padding-top: 160px !important; padding-bottom: 220px; }
+html.story .card > .label.abs { top: 180px !important; }
+
+
+/* ---------- 9:16 has room the 4:5 post doesn't: bigger art, the models list ---------- */
+.story-only { display: none; }
+html.story .story-only { display: block; }
+html.story .small-list { margin-top: 40px; }
+html.story .small-list li { font-size: 50px; line-height: 1.5; }
+html.story .sum li { font-size: 48px; }
+html.story .sum h4 { font-size: 38px; }
+html.story .sum .big { font-size: 104px; }
+
+/* ---------- phone proportions (the showcase): clear of the status bar and the island ---------- */
+html.phone { --bar-top: 178px; }
+html.phone .card { padding-top: 240px !important; padding-bottom: 240px; }
+
+/* ---------- overview page (all cards) ---------- */
+body.overview { display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
+body.overview .card { zoom: .32; } body.overview .card.lead { display: none; }
+body.single .card { display: none; }
+body.film { width: var(--w); height: var(--h); overflow: hidden; position: relative; }
+body.film .card { position: absolute; top: 0; left: 0; will-change: transform; }
+.progress { position: absolute; top: var(--bar-top, 40px); left: 64px; right: 64px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); z-index: 20; overflow: hidden; }
+.progress i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+body.single .card.on { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- 1. Intro: sparkle beside the year, like the reference's logo beside its year -->
+<section class="card" data-accent="lavender" data-shape="rings" data-pal="B" data-dur="4.4" data-ref="01">
+  <div class="lockup">
+    <svg class="spark" viewBox="-1 -1 26 26" aria-hidden="true"><defs><linearGradient id="yg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8b453"/><stop offset=".3" stop-color="#9fc06a"/><stop offset=".5" stop-color="#4e8f22"/>
+      <stop offset=".7" stop-color="#a9c9d8"/><stop offset=".85" stop-color="#8f8cf6"/><stop offset="1" stop-color="#5a46e6"/></linearGradient></defs>
+      <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="url(#yg)" stroke="#4a34d8" stroke-width=".45" stroke-linejoin="round"/></svg>
+    <div class="year" data-k="year">2026</div>
+  </div>
+  <div class="label mt-l">My AI Wrapped</div>
+</section>
+
+<!-- Lead-in (film only) -->
+<section class="card lead" data-accent="lime" data-shape="swoosh" data-pal="D" data-dur="3.6" data-ref="lead">
+  <div class="head" style="font-size:84px">I worked with AI a lot this year</div>
+  <div class="sub mt-m" data-at="1.3">So I kept a tally.</div>
+</section>
+
+<!-- 3. Minutes -->
+<section class="card" data-accent="lime" data-shape="swoosh-top" data-pal="D" data-dur="9.5" data-ref="03" data-milestones='[[0,"Nice","#7fe3d6"],[1000,"Good job","#7fe3d6"],[5000,"Bravo","#a5a2f6"],[15000,"Stupendous","#d2ee7b"]]'>
+  <div class="label" data-at="0.35">My Minutes with AI</div>
+  <div class="hero-wrap mt-l" data-at="0.45"><div class="ms-word"></div><div class="hero" data-count-dur="6" data-k="minutes" data-f="int">24,247</div><div class="unit">minutes with AI</div></div>
+  <div class="sub mt-m" data-at="7.3">That's <b data-k="prompts" data-f="int">7,807</b> prompts.</div>
+</section>
+
+<!-- 4. Tokens -->
+<section class="card" data-accent="lavender" data-shape="rings-top" data-pal="B" data-dur="6" data-ref="04">
+  <div class="label">My Tokens Generated</div>
+  <div class="hero mt-m" data-count-dur="2.8" data-k="tokens_output" data-f="M">78.3M</div>
+  <div class="sub bold mt-m">Built on <span data-k="tokens_cache_read" data-f="B">32 billion</span> tokens read from cache.</div>
+</section>
+
+<!-- 5. What it would cost: every Claude token at API list prices (scripts/pricing.json), an estimate -->
+<section class="card" data-accent="salmon" data-shape="top" data-pal="E" data-dur="6" data-ref="03">
+  <div class="label">What That Would Cost</div>
+  <div class="hero mt-m" data-count-dur="2.8" data-k="api_cost_usd" data-f="usd">$18,700</div>
+  <div class="sub mt-m">At today's API prices. <b>An estimate.</b></div>
+</section>
+
+<!-- 2. First prompt -->
+<section class="card" data-accent="salmon" data-shape="top" data-pal="A" data-dur="5" data-ref="02">
+  <div class="logo-box"><img data-tool-logo src="icons/cursor.svg" alt="Cursor"></div>
+  <div class="label light mt-l" style="font-size:56px">My First Prompt of <span data-k="year">2026</span></div>
+  <div class="head mt-s">Using <span data-k="first_prompt.tool">Cursor</span></div>
+  <div class="sub bold mt-m">On <span data-k="first_prompt.date">26 March</span> at <span data-k="first_prompt.time">18:17</span></div>
+</section>
+
+<!-- 6. Top model -->
+<section class="card" data-accent="lavender" data-shape="none" data-dur="5" data-ref="05">
+  <div class="label abs" style="top:110px;left:0;right:0">My Top Model</div>
+  <div class="tcard solo mt-l" style="--tw:820px;--rot:-3deg" data-model="0"></div>
+</section>
+
+<!-- 7. Top models -->
+<section class="card" data-accent="lavender" data-shape="none" data-dur="6" data-ref="06" style="justify-content:flex-start;padding-top:96px">
+  <div class="label">My Top Models</div>
+  <div class="deck">
+    <div class="tcard" style="--tw:390px;--rot:-6deg;left:110px;top:0" data-model="0"></div>
+    <div class="tcard gold" style="--tw:390px;--rot:5deg;left:500px;top:30px" data-model="1"></div>
+    <div class="tcard" style="--tw:320px;--rot:-7deg;left:10px;top:480px" data-model="2"></div>
+    <div class="tcard" style="--tw:320px;--rot:2deg;left:340px;top:505px" data-model="3"></div>
+    <div class="tcard" style="--tw:320px;--rot:7deg;left:670px;top:480px" data-model="4"></div>
+  </div>
+  <ol class="small-list story-only" data-models-list></ol>
+</section>
+
+<!-- 8. Top month, as a calendar: each day lit by its minutes with AI -->
+<section class="card" data-accent="lavender" data-shape="top" data-pal="B" data-dur="5.5" data-ref="09">
+  <div class="cal"></div>
+  <div class="label light mt-l" style="font-size:56px">My Top Month</div>
+  <div class="head mt-s" data-k="top_month.name">August</div>
+  <div class="sub mt-m" style="font-size:42px">I spent <b data-k="top_month.hours">105</b> hours with AI.</div>
+</section>
+
+<!-- 9. Prompting place: the text in the middle, colour top and bottom -->
+<section class="card" data-accent="lavender" data-shape="swoosh" data-pal="B" data-dur="5" data-ref="10">
+  <div class="label light" style="font-size:56px">My Prompting Place</div>
+  <div class="head mt-s" style="font-size:104px" data-k="place.title">Home, at 10pm</div>
+  <div class="sub mt-m" style="max-width:900px" data-k="place.line" data-html>Half my prompts on my own laptop come <b>after 6pm</b>. At work, the busiest hour is <b>3pm</b>.</div>
+</section>
+
+<!-- 10. AI status: one node handing work out to many -->
+<section class="card" data-accent="lavender" data-shape="edge" data-pal="B" data-dur="6" data-ref="11">
+  <div class="label light" style="font-size:56px">My AI Status</div>
+  <div class="head mt-s" style="font-size:100px" data-k="status.title">Delegator</div>
+  <svg class="deleg" viewBox="0 0 780 720" aria-hidden="true">
+    <defs>
+      <linearGradient id="iri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59bd0"/><stop offset=".3" stop-color="#a5a2f6"/><stop offset=".55" stop-color="#7fd0f5"/><stop offset=".8" stop-color="#d2ee7b"/><stop offset="1" stop-color="#f5b14a"/></linearGradient>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g fill="none" stroke="url(#iri)" stroke-width="7" stroke-linecap="round" opacity=".85" filter="url(#glow)"><path data-node="1" d="M390 175 C390 250 160 240 160 275" /><path data-node="1" d="M390 175 C390 250 390 240 390 275" /><path data-node="1" d="M390 175 C390 250 620 240 620 275" /><path data-node="2" d="M160 380 C160 450 80 450 80 526" /><path data-node="2" d="M160 380 C160 450 220 450 220 526" /><path data-node="2" d="M390 380 C390 450 330 450 330 526" /><path data-node="2" d="M390 380 C390 450 450 450 450 526" /><path data-node="2" d="M620 380 C620 450 560 450 560 526" /><path data-node="2" d="M620 380 C620 450 700 450 700 526" /></g>
+    <g filter="url(#glow)"><path data-node="0" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(305.0 20.0) scale(7.083)" fill="url(#iri)"/><path data-node="1" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(108.0 278.0) scale(4.333)" fill="url(#iri)"/><path data-node="1" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(338.0 278.0) scale(4.333)" fill="url(#iri)"/><path data-node="1" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(568.0 278.0) scale(4.333)" fill="url(#iri)"/><path data-node="2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(48.0 528.0) scale(2.667)" fill="url(#iri)"/><path data-node="2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(188.0 528.0) scale(2.667)" fill="url(#iri)"/><path data-node="2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(298.0 528.0) scale(2.667)" fill="url(#iri)"/><path data-node="2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(418.0 528.0) scale(2.667)" fill="url(#iri)"/><path data-node="2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(528.0 528.0) scale(2.667)" fill="url(#iri)"/><path data-node="2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" transform="translate(668.0 528.0) scale(2.667)" fill="url(#iri)"/></g>
+  </svg>
+  <div class="sub mt-m" style="max-width:900px" data-k="status.line" data-html>I like to hand things over. My prompts per session fell by <b>40%</b>, while the work Claude did per session <b>doubled</b>.</div>
+</section>
+
+<!-- 11. Lines of code (only when Cursor's commit tracking has them) -->
+<section data-needs="lines" class="card" data-accent="lime" data-shape="rainbow" data-pal="C" data-dur="8" data-ref="12">
+  <div class="label">Lines <span data-k="lines.tool">Cursor</span>'s Agent Wrote</div>
+  <div class="hero mt-m" data-count-dur="3" data-k="lines.agent" data-f="int">24,601</div>
+  <div class="sub mt-m" data-at="4.4">Lines I wrote by hand: <b data-count data-count-at="4.7" data-count-dur="1.8" data-k="lines.hand" data-f="int">8</b>.</div>
+</section>
+
+<!-- 12. Streak -->
+<section class="card" data-accent="salmon" data-shape="rays" data-pal="A" data-dur="5" data-ref="13">
+  <div class="label">My Longest Streak</div>
+  <div class="hero mt-m" data-count-dur="1.8" data-k="streak.days" data-f="days">48 days</div>
+  <div class="sub mt-m">I used AI every day from <b data-k="streak.from">13 July</b> to <b data-k="streak.to">29 August</b>.</div>
+</section>
+
+<!-- 13. Summary -->
+<section class="card" data-accent="salmon" data-shape="top" data-pal="C" data-dur="7" data-ref="14" style="justify-content:flex-start;padding-top:140px">
+  <svg class="sum-spark" viewBox="-1 -1 26 26" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffd0c8"/><stop offset=".5" stop-color="#f7a097"/><stop offset="1" stop-color="#e86a6a"/></linearGradient></defs>
+    <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="url(#sg)"/></svg>
+  <div class="sum">
+    <div><h4>Top Models</h4><ol data-models-list></ol></div>
+    <div><h4>Tokens Generated</h4><div class="big" data-k="tokens_output" data-f="M">78.3M</div><h4>At API Prices</h4><div class="big" data-k="api_cost_usd" data-f="usd">$18,700</div></div>
+    <div><h4>Minutes with AI</h4><div class="big" data-k="minutes" data-f="int">24,247</div></div>
+    <div><h4>Longest Streak</h4><div class="big" data-k="streak.days" data-f="days">48 days</div></div>
+  </div>
+</section>
+
+<script src="bind.js"></script>
+<script src="wrapped.js"></script>
+</body>
+</html>

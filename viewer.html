@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Wrapped viewer</title>
+<style>
+:root { --bg: #111; --fg: #eee; --muted: #9a9a9a; --line: #333; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 18px; font-weight: 600; margin-right: auto; }
+button, select { background: #222; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+button:hover { background: #2c2c2c; }
+button[aria-pressed="true"] { background: #eee; color: #111; }
+.group { display: flex; gap: 8px; }
+main { flex: 1; display: flex; justify-content: center; align-items: center; gap: 48px; padding: 24px; min-height: 0; }
+figure { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; }
+figcaption { color: var(--muted); }
+.frame { position: relative; overflow: hidden; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5); flex: none; }
+.frame iframe, .frame img { border: 0; display: block; width: 100%; height: 100%; }
+main#stills { gap: 32px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Wrapped</h1>
+  <div class="group" role="group" aria-label="View">
+    <button id="m-stills" aria-pressed="true">Stills</button>
+    <button id="m-film" aria-pressed="false">Animation</button>
+    <button id="m-show" aria-pressed="false">LinkedIn post</button>
+  </div>
+  <div class="group" id="still-ctl">
+    <button id="prev">Previous</button>
+    <select id="pick"></select>
+    <button id="next">Next</button>
+  </div>
+  <div class="group" id="film-ctl" hidden>
+    <button id="f-prev">Previous card</button>
+    <button id="f-play">Pause</button>
+    <button id="f-next">Next card</button>
+    <button id="f-restart">Restart</button>
+  </div>
+</header>
+<main id="stills">
+  <figure id="ref-fig"><div class="frame" id="f-ref"><img id="ref" alt="" onerror="document.getElementById('ref-fig').hidden = true"></div><figcaption>Spotify, the reference</figcaption></figure>
+  <figure><div class="frame" id="f-story"><iframe id="story"></iframe></div><figcaption>Story, 9:16 (1080 × 1920)</figcaption></figure>
+  <figure><div class="frame" id="f-post"><iframe id="post"></iframe></div><figcaption>Post, 4:5 (1080 × 1350)</figcaption></figure>
+</main>
+<main id="show" hidden>
+  <figure><div class="frame" id="f-show"><iframe id="showcase"></iframe></div><figcaption>The LinkedIn post, 16:9 (1920 × 1080). Left: the whole film. Right: the Summary card.</figcaption></figure>
+</main>
+<main id="film" hidden>
+  <figure><div class="frame" id="f-play-frame"><iframe id="player"></iframe></div><figcaption>Story, 9:16. Space pauses, arrows change card.</figcaption></figure>
+</main>
+<script>
+const NAMES = ['Intro','Minutes with AI','Tokens generated','API cost','First prompt','Top model','Top models','Top month','Prompting place','AI status','Lines of code','Longest streak','Summary'];
+const REFS = ['01','03','04','03','02','05','06','09','10','11','12','13','14'];   // the Spotify card each one is based on
+const $ = id => document.getElementById(id);
+const pick = $('pick');
+NAMES.forEach((n,i)=>pick.add(new Option(`${i+1}. ${n}`, i+1)));
+let n = parseInt(location.hash.slice(1)) || 1, mode = 'stills';
+/* every frame shares the story's scale, so sizes compare honestly. The cards zoom themselves (?z=) rather than
+   being scaled down as a picture, which is what made text look soft before. */
+let s = 0.3, showScale = 0.5;
+function size(id, H){ const f = $(id); f.style.width = Math.round(1080*s)+'px'; f.style.height = Math.round(H*s)+'px'; }
+function fit(){
+  const main = document.querySelector(`#${mode}`);
+  const byH = (main.clientHeight - 90) / 1920, byW = (main.clientWidth - 120) / (1080*3);
+  s = Math.round(Math.min(byH, mode === 'stills' ? byW : 1) * 1000) / 1000;
+  size('f-ref',1920); size('f-story',1920); size('f-post',1350); size('f-play-frame',1920);
+  const sm = $("show"), ss = Math.max(0.1, Math.min((sm.clientWidth - 60) / 1920, (sm.clientHeight - 90) / 1080));
+  $('f-show').style.width = Math.round(1920*ss)+'px'; $('f-show').style.height = Math.round(1080*ss)+'px'; showScale = ss.toFixed(4);
+}
+function show(k){
+  n = Math.min(NAMES.length, Math.max(1, k)); pick.value = n; history.replaceState(null,'','#'+n);
+  $('ref').src = `../study/refs/${REFS[n-1]}.jpg`;   // reference images, if you keep any in ../study/refs; the column hides without them
+  $('post').src = `cards/index.html?format=post&z=${s}#${n}`;
+  $('story').src = `cards/index.html?format=story&z=${s}#${n}`;
+}
+function setMode(m){
+  mode = m;
+  ['stills','film','show'].forEach(k => { $('m-' + (k === 'stills' ? 'stills' : k)).setAttribute('aria-pressed', m === k); $(k).hidden = m !== k; });
+  $('still-ctl').hidden = m !== 'stills'; $('film-ctl').hidden = m !== 'film';
+  fit();
+  $('showcase').src = m === 'show' ? `showcase.html?z=${showScale}` : 'about:blank';
+  if (m === 'film') { $('player').src = `cards/index.html?format=story&play&z=${s}`; $('f-play').textContent = 'Pause'; }
+  else { $('player').src = 'about:blank'; show(n); }
+}
+const F = () => $('player').contentWindow.FILM;
+$('f-play').onclick = () => { $('f-play').textContent = F().toggle() ? 'Play' : 'Pause'; };
+$('f-next').onclick = () => F().next(); $('f-prev').onclick = () => F().prev(); $('f-restart').onclick = () => F().restart();
+$('m-stills').onclick = () => setMode('stills'); $('m-film').onclick = () => setMode('film'); $('m-show').onclick = () => setMode('show');
+$('prev').onclick = ()=>show(n-1); $('next').onclick = ()=>show(n+1); pick.onchange = ()=>show(+pick.value);
+addEventListener('keydown', e=>{ if (mode !== 'stills') return; if (e.key==='ArrowRight') show(n+1); if (e.key==='ArrowLeft') show(n-1); });
+addEventListener('hashchange', ()=>{ const k = parseInt(location.hash.slice(1)); if (k && k !== n) show(k); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); mode === 'stills' ? show(n) : setMode(mode); }, 200); });
+fit(); show(n);
+</script>
+</body>
+</html>
