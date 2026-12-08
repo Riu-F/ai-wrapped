@@ -44,4 +44,6 @@ Without your own data it shows the example in `data/wrapped.example.json`.
 - **Transcripts age out:** Claude Code deletes old ones (`cleanupPeriodDays`), so your year may start late.
 - **Logos:** the Claude and Cursor marks come from [Simple Icons](https://simpleicons.org) and belong to their
   owners.
+- **Licence:** the code is MIT ([LICENSE](LICENSE)). The visual style is a parody of Spotify Wrapped: it
+  belongs to Spotify, all rights reserved, and isn't covered by the MIT licence. Personal, non-commercial use only.
 - Not affiliated with Spotify, Anthropic or Cursor.
